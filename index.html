@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0D12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ELITE SCULPT" />
+  <title>ELITE SCULPT & HIIT — Tracker Offline & Progreso</title>
+
+  <style>
+    /* =========================================================================
+       SISTEMA DE DISEÑO 100% AUTÓNOMO (SIN DEPENDENCIAS EXTERNAS / OFFLINE)
+       Paleta Dark Luxury: Obsidiana (#0B0D12), Champagne (#F59E0B), Esmeralda (#10B981)
+       ========================================================================= */
+    :root {
+      --bg-obsidian: #0B0D12;
+      --bg-surface: #131722;
+      --bg-surface-2: #1A202E;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text-primary: #F3F4F6;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(16, 185, 129, 0.45);
+      --gold: #F59E0B;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --gold-border: rgba(245, 158, 11, 0.45);
+      --coral: #F43F5E;
+      --coral-soft: rgba(244, 63, 94, 0.16);
+      --coral-border: rgba(244, 63, 94, 0.45);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 104px;
+      overflow-x: hidden;
+    }
+
+    /* Resplandores ambientales */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient-glow::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      left: -90px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, transparent 70%);
+    }
+    .ambient-glow::after {
+      content: "";
+      position: absolute;
+      top: 30%;
+      right: -100px;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    /* Tarjetas Glass Dark Luxury */
+    .card {
+      background: linear-gradient(155deg, rgba(23, 28, 40, 0.92) 0%, rgba(14, 17, 25, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.75);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-completed {
+      border-color: var(--emerald-border);
+      box-shadow: 0 0 24px -6px rgba(16, 185, 129, 0.22);
+    }
+    .card-gold {
+      border-color: var(--gold-border);
+      box-shadow: 0 0 26px -6px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 640px) {
+      .header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #6EE7B7;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .app-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .app-title span {
+      background: linear-gradient(90deg, #34D399, #FBBF24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .app-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Botones generales */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #06130E;
+      font-weight: 800;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      border-color: #FBBF24;
+      color: #0B0D12;
+      font-weight: 800;
+    }
+    .btn-danger {
+      background: var(--coral-soft);
+      border-color: var(--coral-border);
+      color: #FDA4AF;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    /* Navegación Inferior Fija (3 Vistas Mobile-First) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 6px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-tab .nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+    .nav-tab.active {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.14));
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #FFFFFF;
+    }
+
+    /* Selector de Fase y Barra de Progreso */
+    .phase-box {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .phase-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      background: rgba(8, 10, 14, 0.85);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      margin-top: 8px;
+    }
+    @media (min-width: 600px) {
+      .phase-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .phase-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .phase-btn.active-p1 {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #FFFFFF;
+    }
+    .phase-btn.active-p2 {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: #FFFFFF;
+    }
+
+    .badge-mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+    .badge-emerald {
+      background: var(--emerald-soft);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .badge-gold {
+      background: var(--gold-soft);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .badge-neutral {
+      background: rgba(255, 255, 255, 0.06);
+      color: #D1D5DB;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: #1F2636;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10B981, #F59E0B);
+      transition: width 0.35s ease;
+    }
+
+    /* Carrusel horizontal de días */
+    .day-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .day-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .day-tab {
+      flex-shrink: 0;
+      min-width: 96px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .day-tab.active {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(245, 158, 11, 0.14));
+      border-color: var(--emerald-border);
+      color: #FFFFFF;
+    }
+    .day-tab-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .day-tab-sub {
+      display: block;
+      font-size: 10px;
+      margin-top: 2px;
+      color: var(--text-muted);
+    }
+    .day-tab.active .day-tab-sub {
+      color: #6EE7B7;
+    }
+
+    /* Secciones de Entrenamiento */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    /* Tarjeta de Ejercicio */
+    .ex-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ex-card {
+      padding: 16px;
+    }
+    .ex-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ex-title-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .ex-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(245, 158, 11, 0.2));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: #FCD34D;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .ex-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.3;
+    }
+    .ex-muscle {
+      font-size: 12px;
+      color: #34D399;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .ex-last-pr {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #FBBF24;
+      background: rgba(245, 158, 11, 0.1);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* Checkbox táctil */
+    .check-box {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: #0B0D12;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .check-box:checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+    .check-box:checked::before {
+      content: "✓";
+      color: #06130E;
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .ex-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .rest-trigger {
+      margin-left: auto;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #E5E7EB;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rest-trigger:active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .ex-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    @media (min-width: 560px) {
+      .ex-inputs {
+        grid-template-columns: 1fr 1fr auto;
+        align-items: end;
+      }
+    }
+    .input-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .input-field {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: #090B0F;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: var(--emerald);
+    }
+
+    .cue-toggle {
+      grid-column: span 2;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #FCD34D;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    @media (min-width: 560px) {
+      .cue-toggle {
+        grid-column: span 1;
+        width: auto;
+      }
+    }
+    .cue-body {
+      display: none;
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: #FDE68A;
+      font-size: 12px;
+    }
+    .cue-body.open {
+      display: block;
+    }
+
+    /* Consola HIIT */
+    .hiit-card {
+      padding: 18px;
+      margin-top: 22px;
+    }
+    .hiit-console {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #080A0E;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .hiit-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .status-pill-sprint {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      border: 1px solid var(--coral-border);
+      color: #FDA4AF;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .status-pill-rec {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #6EE7B7;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .incline-box {
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: #FBBF24;
+    }
+    .hiit-clock-box {
+      text-align: center;
+      padding: 16px 12px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 12px;
+    }
+    .hiit-digits {
+      font-family: var(--font-mono);
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.05;
+      margin: 6px 0;
+    }
+    .hiit-next {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .hiit-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 540px) {
+      .hiit-controls {
+        grid-template-columns: 1.2fr 1fr 0.8fr;
+      }
+    }
+    .hiit-controls .btn-main {
+      grid-column: span 2;
+      padding: 13px;
+      font-size: 14px;
+    }
+    @media (min-width: 540px) {
+      .hiit-controls .btn-main {
+        grid-column: span 1;
+      }
+    }
+
+    /* Botón Guardar en Historial */
+    .save-session-banner {
+      margin-top: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .save-session-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    /* Vista 2: Historial & Gráficos */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .kpi-card {
+      padding: 14px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: #34D399;
+      margin-top: 2px;
+    }
+
+    .chart-card {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .chart-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 600px) {
+      .chart-controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .select-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #090B0F;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    @media (min-width: 600px) {
+      .select-field {
+        max-width: 320px;
+      }
+    }
+    .metric-toggle {
+      display: inline-flex;
+      background: #090B0F;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .metric-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .metric-btn.active {
+      background: var(--gold-soft);
+      color: #FCD34D;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #090B0F;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 10px 6px 6px;
+    }
+    .chart-tooltip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      font-size: 12px;
+      color: #FDE68A;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Bitácora Cronológica */
+    .log-group {
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .log-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+    }
+    .log-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* Temporizador flotante descanso AM */
+    .rest-dock {
+      position: fixed;
+      bottom: 78px;
+      left: 14px;
+      right: 14px;
+      max-width: 380px;
+      margin: 0 auto;
+      z-index: 45;
+      padding: 13px 15px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-color: var(--emerald-border);
+      background: rgba(14, 19, 28, 0.97);
+    }
+    .rest-dock.visible {
+      display: flex;
+    }
+
+    /* Modales y Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      padding: 22px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--emerald);
+      color: #06130E;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header class="header">
+      <div>
+        <div class="offline-pill">
+          <span class="pulse-dot"></span>
+          <span id="offlineBadgeText">Modo Offline Listo (100% Local)</span>
+        </div>
+        <h1 class="app-title">ELITE SCULPT <span>&amp; HIIT</span></h1>
+        <p class="app-subtitle">Glúteos Kardashian · Brazos &amp; Hombros 3D · Abdomen · Cinta 6%–8%</p>
+      </div>
+
+      <div class="header-actions">
+        <button id="soundToggleBtn" class="btn" onclick="toggleAudio()">
+          <span id="soundIcon">🔔</span>
+          <span id="soundLabel">Sonido ON</span>
+        </button>
+        <button class="btn btn-ghost" onclick="openBackupModal()">
+          <span>📦</span>
+          <span>Respaldo JSON/CSV</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         VISTA 1: ENTRENAMIENTO HOY
+         ===================================================================== -->
+    <div id="view-workout">
+      <!-- Selector de Fase y Progreso Semanal -->
+      <section class="card phase-box">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700;">
+          Fase de Progresión Activa
+        </div>
+        <div class="phase-grid">
+          <button id="phaseBtn1" class="phase-btn" onclick="setPhase('phase1')">
+            <span>Semanas 1–2: Readaptación</span>
+            <span class="badge-mono badge-emerald">35 min HIIT</span>
+          </button>
+          <button id="phaseBtn2" class="phase-btn" onclick="setPhase('phase2')">
+            <span>Semana 3+: Hipertrofia Full</span>
+            <span class="badge-mono badge-gold">45 min HIIT</span>
+          </button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span style="color: var(--text-secondary); font-weight: 600;">Cumplimiento Semanal</span>
+            <span id="progressPercent" style="font-family: var(--font-mono); font-weight: 800; color: #34D399;">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: var(--text-secondary);">
+            <span id="progressStats" style="font-family: var(--font-mono);">0 de 26 bloques</span>
+            <span>⚡ Separar AM y PM por 6–8h</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pestañas de Días -->
+      <nav aria-label="Días de la semana">
+        <div id="dayTabs" class="day-tabs"></div>
+      </nav>
+
+      <!-- Contenido Dinámico del Día -->
+      <main id="dayContent"></main>
+    </div>
+
+    <!-- =====================================================================
+         VISTA 2: HISTORIAL & PROGRESO
+         ===================================================================== -->
+    <div id="view-progress" class="hidden">
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">Sesiones Guardadas</div>
+          <div id="kpiSessions" class="kpi-value">0</div>
+          <div class="kpi-sub">Registros en historial</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Tonelaje Acumulado</div>
+          <div id="kpiTonnage" class="kpi-value">0 kg</div>
+          <div class="kpi-sub">Series × Peso × Reps</div>
+        </div>
+        <div class="card kpi-card card-gold">
+          <div class="kpi-label">Récord Personal (PR)</div>
+          <div id="kpiPR" class="kpi-value" style="color: #FBBF24;">—</div>
+          <div id="kpiPRSub" class="kpi-sub" style="color: #FCD34D;">Ejercicio elegido</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Racha Activa</div>
+          <div id="kpiStreak" class="kpi-value">0 días</div>
+          <div class="kpi-sub">Constancia registrada</div>
+        </div>
+      </section>
+
+      <!-- Gráfico SVG Nativo de Evolución -->
+      <section class="card chart-card">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker" style="color: #FBBF24;">📈 EVOLUCIÓN DE FUERZA &amp; VOLUMEN</div>
+            <h2 class="section-title">Curva de Progreso</h2>
+          </div>
+          <button class="btn btn-emerald" onclick="openManualLogModal()">+ Registro Manual</button>
+        </div>
+
+        <div class="chart-controls">
+          <select id="chartExerciseSelect" class="select-field" onchange="renderProgressView()"></select>
+          <div class="metric-toggle">
+            <button id="metricWeightBtn" class="metric-btn active" onclick="setChartMetric('weight')">Peso Máximo (kg)</button>
+            <button id="metricTonnageBtn" class="metric-btn" onclick="setChartMetric('tonnage')">Tonelaje Total (kg)</button>
+          </div>
+        </div>
+
+        <div id="svgChartContainer" class="svg-wrap"></div>
+        <div id="chartTooltip" class="chart-tooltip">
+          <span>Tocá un punto del gráfico para ver el detalle de esa sesión.</span>
+        </div>
+      </section>
+
+      <!-- Bitácora Cronológica -->
+      <section>
+        <div class="section-head">
+          <div>
+            <div class="section-kicker" style="color: #34D399;">🗂 BITÁCORA CRONOLÓGICA</div>
+            <h2 class="section-title">Historial de Sesiones</h2>
+          </div>
+        </div>
+        <div id="historyLogList"></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         VISTA 3: INSTALAR SIN INTERNET (GUÍA RÁPIDA PWA & OFFLINE)
+         ===================================================================== -->
+    <div id="view-install" class="hidden">
+      <section class="card card-gold" style="padding: 20px; margin-bottom: 16px;">
+        <div class="offline-pill" style="margin-bottom: 10px;">
+          <span class="pulse-dot"></span>
+          <span>100% Autónoma · Cero Internet Requerido</span>
+        </div>
+        <h2 class="section-title" style="font-size: 22px; margin-bottom: 6px;">Llevá esta App en tu Celular sin Señal</h2>
+        <p style="font-size: 13px; color: var(--text-secondary);">
+          Toda la aplicación, los cronómetros HIIT, las alertas sonoras y tu base de datos histórica viven dentro de este único archivo HTML y en la memoria local (<code style="color: #6EE7B7;">localStorage</code>) de tu teléfono.
+        </p>
+
+        <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px;">
+          <button class="btn btn-gold" onclick="downloadSelfHTML()">
+            <span>📲</span>
+            <span>Descargar Archivo App (.html)</span>
+          </button>
+          <button class="btn" onclick="openBackupModal()">
+            <span>💾</span>
+            <span>Exportar / Importar Datos</span>
+          </button>
+        </div>
+      </section>
+
+      <div style="display: grid; grid-template-columns: 1fr; gap: 14px;">
+        <!-- Android -->
+        <article class="card" style="padding: 18px;">
+          <div class="section-kicker" style="color: #34D399; margin-bottom: 4px;">🤖 ANDROID (GOOGLE CHROME)</div>
+          <h3 style="font-size: 16px; font-weight: 800; color: #FFF; margin-bottom: 10px;">Instalar como Ícono Nativo en Pantalla de Inicio</h3>
+          <ol style="padding-left: 18px; font-size: 13px; color: #D1D5DB; display: flex; flex-direction: column; gap: 7px;">
+            <li>Guardá este archivo <strong>elite_sculpt_hiit.html</strong> en la carpeta <em>Descargas</em> de tu Android (podés usar el botón dorado de arriba).</li>
+            <li>Abrilo con <strong>Google Chrome</strong> (o tocá el archivo desde <em>Files de Google</em> → Abrir con Chrome).</li>
+            <li>Tocá el menú de los <strong>tres puntitos (⋮)</strong> arriba a la derecha.</li>
+            <li>Elegí <strong>“Agregar a la pantalla principal”</strong> o <strong>“Instalar aplicación”</strong>.</li>
+            <li>¡Listo! Te queda el ícono dorado/esmeralda en tu menú y abre a pantalla completa incluso en modo avión.</li>
+          </ol>
+        </article>
+
+        <!-- iPhone / iPad -->
+        <article class="card" style="padding: 18px;">
+          <div class="section-kicker" style="color: #FBBF24; margin-bottom: 4px;">🍎 IPHONE / IPAD (SAFARI)</div>
+          <h3 style="font-size: 16px; font-weight: 800; color: #FFF; margin-bottom: 10px;">Acceso Directo Offline en iOS</h3>
+          <ol style="padding-left: 18px; font-size: 13px; color: #D1D5DB; display: flex; flex-direction: column; gap: 7px;">
+            <li>Si abriste esta web en <strong>Safari</strong>, tocá el ícono de <strong>Compartir (cuadrado con flecha hacia arriba)</strong> en la barra inferior.</li>
+            <li>Deslizá hacia abajo y tocá <strong>“Agregar a inicio” (Add to Home Screen)</strong>.</li>
+            <li>Confirmá el nombre <strong>ELITE SCULPT</strong> y tocá <strong>Agregar</strong>.</li>
+            <li>Si descargaste el archivo <code style="color: #FCD34D;">.html</code> en la app <em>Archivos (Files)</em>, podés fijarlo en Favoritos para abrirlo al instante sin Wi-Fi ni datos móviles.</li>
+          </ol>
+        </article>
+
+        <!-- AppSheet / Excel -->
+        <article class="card" style="padding: 18px;">
+          <div class="section-kicker" style="color: #60A5FA; margin-bottom: 4px;">📊 COMPATIBILIDAD CON GOOGLE SHEETS &amp; APPSHEET</div>
+          <h3 style="font-size: 16px; font-weight: 800; color: #FFF; margin-bottom: 8px;">Sincronización CSV cuando quieras</h3>
+          <p style="font-size: 13px; color: #D1D5DB;">
+            En el botón <strong>Respaldo JSON/CSV</strong> podés descargar todo tu historial en formato <strong>CSV</strong> compatible con Excel, Google Sheets o AppSheet en un toque, o importar un respaldo JSON si cambiás de celular.
+          </p>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVEGACIÓN INFERIOR FIJA (3 VISTAS) -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <div class="bottom-nav-inner">
+      <button id="nav-workout" class="nav-tab active" onclick="switchView('workout')">
+        <span class="nav-icon">🏋️</span>
+        <span>Entrenamiento</span>
+      </button>
+      <button id="nav-progress" class="nav-tab" onclick="switchView('progress')">
+        <span class="nav-icon">📈</span>
+        <span>Historial &amp; PR</span>
+      </button>
+      <button id="nav-install" class="nav-tab" onclick="switchView('install')">
+        <span class="nav-icon">📲</span>
+        <span>App Offline</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- TEMPORIZADOR FLOTANTE DE DESCANSO AM -->
+  <div id="restTimerDock" class="card rest-dock">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="width: 38px; height: 38px; border-radius: 11px; background: var(--emerald-soft); border: 1px solid var(--emerald-border); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+        ⏱
+      </div>
+      <div>
+        <div id="restTimerLabel" style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: #34D399;">Descanso Serie</div>
+        <div id="restTimerDisplay" style="font-family: var(--font-mono); font-size: 22px; font-weight: 800; color: #FFF;">01:30</div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button class="btn" style="padding: 8px 10px; font-family: var(--font-mono);" onclick="addRestSeconds(15)">+15s</button>
+      <button class="btn btn-danger" style="padding: 8px 10px;" onclick="stopRestTimer()">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: RESPALDO JSON / CSV -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="card modal-box">
+      <h3 style="font-size: 18px; font-weight: 800; color: #FFF; margin-bottom: 6px;">Respaldo Offline de Datos</h3>
+      <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+        Exportá tu historial completo para guardarlo en tu nube o abrirlo en Excel/Sheets, o restaurá un archivo JSON previo.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px;">
+        <button class="btn btn-emerald" onclick="exportHistoryCSV()">📊 Exportar Historial a CSV (Excel / Sheets)</button>
+        <button class="btn btn-gold" onclick="exportFullJSON()">💾 Exportar Respaldo Completo (.json)</button>
+        <label class="btn" style="cursor: pointer;">
+          <span>📂 Importar Respaldo (.json)</span>
+          <input type="file" accept=".json" style="display: none;" onchange="importFullJSON(event)" />
+        </label>
+      </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button class="btn btn-ghost" onclick="closeModal('backupModal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRO MANUAL EN HISTORIAL -->
+  <div id="manualLogModal" class="modal-backdrop">
+    <div class="card modal-box">
+      <h3 style="font-size: 18px; font-weight: 800; color: #FFF; margin-bottom: 6px;">Añadir Registro Manual</h3>
+      <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">
+        Cargá una marca histórica anterior para ver tu curva de evolución completa desde el día uno.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+        <div>
+          <label class="input-label">Fecha</label>
+          <input id="manualDate" type="date" class="input-field" />
+        </div>
+        <div>
+          <label class="input-label">Ejercicio</label>
+          <select id="manualExercise" class="select-field" style="max-width: 100%;"></select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+          <div>
+            <label class="input-label">Series</label>
+            <input id="manualSets" type="number" min="1" max="10" value="4" class="input-field" />
+          </div>
+          <div>
+            <label class="input-label">Peso (kg)</label>
+            <input id="manualWeight" type="number" step="0.5" placeholder="60" class="input-field" />
+          </div>
+          <div>
+            <label class="input-label">Reps Prom.</label>
+            <input id="manualReps" type="number" min="1" max="50" value="12" class="input-field" />
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn btn-ghost" onclick="closeModal('manualLogModal')">Cancelar</button>
+        <button class="btn btn-emerald" onclick="saveManualLog()">Guardar Marca</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">Guardado</div>
+
+  <script>
+    // =========================================================================
+    // 1. REGISTRO DINÁMICO DE MANIFEST PWA & SERVICE WORKER OFFLINE
+    // =========================================================================
+    (function setupOfflinePWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0B0D12"/><circle cx="256" cy="256" r="185" fill="none" stroke="#10B981" stroke-width="28"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#F59E0B" font-family="sans-serif" font-weight="900" font-size="145">ES</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+        const manifest = {
+          name: 'ELITE SCULPT & HIIT — Tracker Offline',
+          short_name: 'ELITE SCULPT',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0B0D12',
+          theme_color: '#0B0D12',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+          const swCode = `
+            const CACHE_NAME = 'elite-sculpt-offline-v1';
+            self.addEventListener('install', e => { self.skipWaiting(); });
+            self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+            self.addEventListener('fetch', e => {
+              e.respondWith(
+                caches.match(e.request).then(cached => cached || fetch(e.request).then(resp => {
+                  const clone = resp.clone();
+                  caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
+                  return resp;
+                }).catch(() => cached))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (err) {
+        // En modo file:// funciona directo vía localStorage sin requerir SW
+      }
+    })();
+
+    // =========================================================================
+    // 2. DATOS COMPLETOS DE LA RUTINA (22 EJERCICIOS + HIIT 6%–8% + DESCANSO)
+    // =========================================================================
+    const ROUTINE_DATA = [
+      {
+        id: 'lunes',
+        name: 'Lunes',
+        type: 'training',
+        badge: 'Glúteo Heavy + Pirámide',
+        amTitle: 'Glúteos Kardashian (Tensión & Estiramiento)',
+        pmTitle: 'Escalera Piramidal 6%–8%',
+        exercises: [
+          { id: 'lun-1', order: 1, name: 'Hip Thrust con Barra', muscle: 'Glúteo Mayor', setsP1: 3, setsP2: 4, reps: '8–12 reps', rirP1: 'RIR 2–3', rirP2: 'RIR 1', rest: 90, cue: 'Tibias verticales arriba, retroversión pélvica y pausa isométrica de 1s en máxima contracción.' },
+          { id: 'lun-2', order: 2, name: 'Peso Muerto Rumano con Barra', muscle: 'Glúteo Mayor e Isquios', setsP1: 3, setsP2: 3, reps: '10–12 reps', rirP1: 'RIR 2–3', rirP2: 'RIR 1–2', rest: 90, cue: 'Excéntrica controlada en 3s buscando estiramiento profundo sin redondear lumbar.' },
+          { id: 'lun-3', order: 3, name: 'Patada de Glúteo en Polea Baja', muscle: 'Glúteo Mayor (Aislamiento)', setsP1: 3, setsP2: 3, reps: '12–15 c/l', rirP1: 'RIR 2', rirP2: 'RIR 1', rest: 60, cue: 'Extensión diagonal de cadera a 30° sin arquear la zona lumbar.' },
+          { id: 'lun-4', order: 4, name: 'Abducción de Cadera en Máquina Sentado', muscle: 'Glúteo Medio y Superior', setsP1: 3, setsP2: 4, reps: '15–20 reps', rirP1: 'RIR 2', rirP2: 'RIR 0–1', rest: 60, cue: 'Torso ligeramente inclinado hacia adelante y pausa de 1s en apertura máxima.' },
+          { id: 'lun-5', order: 5, name: 'Plancha RKC (Contracción Máxima)', muscle: 'Transverso Abdominal y Core', setsP1: 3, setsP2: 3, reps: '30–45 seg', rirP1: 'RIR 2', rirP2: 'RIR 2', rest: 45, cue: 'Retroversión pélvica fuerte apretando glúteos y abdomen como un bloque rígido.' }
+        ],
+        hiit: {
+          id: 'hiit-lunes',
+          title: 'Escalera Piramidal 6%–8%',
+          subtitleP1: '2 Vueltas Piramidales · 35 min',
+          subtitleP2: '3 Vueltas Piramidales · 45 min',
+          description: '5 min calentamiento (3%) + Pirámide al 6%–8% (bloques de 1\', 2\', 3\', 2\', 1\' corriendo fuerte con 1\' trote suave/caminata rápida al 6% entre cada uno) + 4 min vuelta a la calma.',
+          buildBlocks: (phase) => {
+            const laps = phase === 'phase1' ? 2 : 3;
+            const blocks = [{ label: 'Calentamiento Progresivo', duration: 300, incline: '3%', mode: 'recovery', note: 'Trote suave para activar cadenas posteriores' }];
+            const pyramid = [
+              { min: 1, inc: '6%', note: 'Ritmo vivo controlado' },
+              { min: 2, inc: '7%', note: 'Zancada potente en subida' },
+              { min: 3, inc: '8%', note: 'Cumbre de pirámide — sostené cadencia' },
+              { min: 2, inc: '7%', note: 'Descenso controlado sin soltar ritmo' },
+              { min: 1, inc: '6%', note: 'Remate explosivo de vuelta' }
+            ];
+            for (let l = 1; l <= laps; l++) {
+              pyramid.forEach((step, idx) => {
+                blocks.push({ label: `Vuelta ${l}/${laps} · Ataque ${step.min}'`, duration: step.min * 60, incline: step.inc, mode: 'sprint', note: step.note });
+                if (!(l === laps && idx === pyramid.length - 1)) {
+                  blocks.push({ label: `Vuelta ${l}/${laps} · Recup. Activa`, duration: 60, incline: '6%', mode: 'recovery', note: 'Trote suave o caminata rápida sin bajar inclinación' });
+                }
+              });
+            }
+            blocks.push({ label: 'Vuelta a la Calma', duration: 240, incline: '2%', mode: 'recovery', note: 'Bajar pulsaciones y normalizar respiración' });
+            return blocks;
+          }
+        }
+      },
+      {
+        id: 'martes',
+        name: 'Martes',
+        type: 'training',
+        badge: 'Brazos/Hombros + 40/20',
+        amTitle: 'Hombros 3D, Espalda & Brazos Vol. I',
+        pmTitle: 'Intervalos 40/20 & 60/30 Hardcore (7%–8%)',
+        exercises: [
+          { id: 'mar-1', order: 1, name: 'Jalón al Pecho en Polea Alta', muscle: 'Dorsal Ancho (Cintura Fina)', setsP1: 3, setsP2: 3, reps: '10–12 reps', rirP1: 'RIR 2–3', rirP2: 'RIR 1–2', rest: 75, cue: 'Deprimir escápulas antes de traccionar hacia la clavícula abriendo el pecho.' },
+          { id: 'mar-2', order: 2, name: 'Press Militar con Mancuernas Sentado', muscle: 'Deltoides Anterior y Medio', setsP1: 3, setsP2: 4, reps: '10–12 reps', rirP1: 'RIR 2–3', rirP2: 'RIR 1–2', rest: 75, cue: 'Codos ligeramente adelante en plano escapular; bajar controlado hasta barbilla.' },
+          { id: 'mar-3', order: 3, name: 'Vuelos Laterales con Mancuernas o Polea', muscle: 'Deltoides Lateral (Hombro 3D)', setsP1: 3, setsP2: 4, reps: '12–15 reps', rirP1: 'RIR 2', rirP2: 'RIR 0–1', rest: 60, cue: 'Subir liderando con los codos sin balancear el torso; freno de 0.5s arriba.' },
+          { id: 'mar-4', order: 4, name: 'Curl de Bíceps Inclinado con Mancuernas', muscle: 'Bíceps (Cabeza Larga)', setsP1: 3, setsP2: 4, reps: '10–12 reps', rirP1: 'RIR 2', rirP2: 'RIR 1', rest: 60, cue: 'Codos fijos detrás del torso en banco a 45° para máximo estiramiento; supinación completa.' },
+          { id: 'mar-5', order: 5, name: 'Extensión de Tríceps en Polea con Cuerda', muscle: 'Tríceps (Cabeza Lateral)', setsP1: 3, setsP2: 4, reps: '12–15 reps', rirP1: 'RIR 2', rirP2: 'RIR 0–1', rest: 60, cue: 'Codos pegados a costillas; abrir puntas de la cuerda abajo y apretar 1s.' },
+          { id: 'mar-6', order: 6, name: 'Pallof Press en Polea Media', muscle: 'Core Antirrotación', setsP1: 3, setsP2: 3, reps: '12–15 c/l', rirP1: 'RIR 2', rirP2: 'RIR 2', rest: 45, cue: 'Extender brazos al frente resistiendo la tracción lateral durante 2s por repetición.' }
+        ],
+        hiit: {
+          id: 'hiit-martes',
+          title: 'Intervalos 40/20 & 60/30 Hardcore (7%–8%)',
+          subtitleP1: '2 Bloques de 8 min · 35 min',
+          subtitleP2: '3 Bloques de 8 min · 45 min',
+          description: '5 min calentamiento + Bloques de 8 min al 7%–8% alternando 40s sprint controlado / 20s descanso y 60s fuerte / 30s suave (con 2 min pausa activa entre bloques) + 4 min calma.',
+          buildBlocks: (phase) => {
+            const numBlocks = phase === 'phase1' ? 2 : 3;
+            const blocks = [{ label: 'Calentamiento Dinámico', duration: 300, incline: '3% → 5%', mode: 'recovery', note: 'Movilidad de tobillo y trote progresivo' }];
+            for (let b = 1; b <= numBlocks; b++) {
+              for (let r = 1; r <= 4; r++) {
+                blocks.push({ label: `Bloque ${b} · Sprint 40s (${r}/4)`, duration: 40, incline: '8%', mode: 'sprint', note: 'Braceo potente y pisada reactiva' });
+                blocks.push({ label: `Bloque ${b} · Descanso 20s`, duration: 20, incline: '8%', mode: 'recovery', note: 'Pies a los bordes laterales o trote suave' });
+              }
+              for (let r = 1; r <= 2; r++) {
+                blocks.push({ label: `Bloque ${b} · Fuerte 60s (${r}/2)`, duration: 60, incline: '7%', mode: 'sprint', note: 'Ritmo umbral anaeróbico sostenido' });
+                blocks.push({ label: `Bloque ${b} · Suave 30s`, duration: 30, incline: '7%', mode: 'recovery', note: 'Recuperación controlada en cinta' });
+              }
+              blocks.push({ label: `Bloque ${b} · Remate 40s`, duration: 40, incline: '8%', mode: 'sprint', note: 'Último empuje del bloque' });
+              blocks.push({ label: `Bloque ${b} · Descanso 20s`, duration: 20, incline: '8%', mode: 'recovery', note: 'Respiración profunda' });
+              if (b < numBlocks) {
+                blocks.push({ label: 'Pausa Activa entre Bloques', duration: 120, incline: '4%', mode: 'recovery', note: 'Caminata enérgica para reciclar lactato' });
+              }
+            }
+            blocks.push({ label: 'Vuelta a la Calma', duration: 240, incline: '2%', mode: 'recovery', note: 'Caminata suave de enfriamiento' });
+            return blocks;
+          }
+        }
+      },
+      {
+        id: 'miercoles',
+        name: 'Miércoles',
+        type: 'rest',
+        badge: 'Reposo Diva',
+        title: 'Reposo Diva — Recuperación del SNC',
+        subtitle: 'Cero impacto · Supercompensación anabólica y reparación tendinosa',
+        quote: 'El músculo no crece bajo la barra ni en la pendiente al 8%, crece mientras descansás como una diva con el sistema nervioso en paz.',
+        checklist: [
+          { id: 'rest-mie-1', title: 'Proteína completa (1.6 – 2.0 g/kg)', desc: 'Mantené alta la síntesis proteica miofibrilar tras 48h de doble turno.' },
+          { id: 'rest-mie-2', title: 'Reposición de glucógeno limpio', desc: 'Carbohidratos complejos para llenar depósitos de piernas y hombros para el jueves.' },
+          { id: 'rest-mie-3', title: 'Hidratación + Electrolitos (Sodio/Potasio/Magnesio)', desc: 'Clave tras sudar en intervalos al 7%–8% de inclinación.' },
+          { id: 'rest-mie-4', title: 'Movilidad opcional de cadera y columna torácica (10 min)', desc: 'Estiramientos suaves sin fatiga neuromuscular.' },
+          { id: 'rest-mie-5', title: 'Higiene del sueño (7.5 – 8.5 horas)', desc: 'Pico nocturno de hormona de crecimiento y consolidación motora.' }
+        ]
+      },
+      {
+        id: 'jueves',
+        name: 'Jueves',
+        type: 'training',
+        badge: 'Búlgara + Fartlek 6-8%',
+        amTitle: 'Glúteos Unilateral & Bombeo Metabólico',
+        pmTitle: 'Fartlek de Montaña Dinámico 6%–8%',
+        exercises: [
+          { id: 'jue-1', order: 1, name: 'Sentadilla Búlgara con Mancuernas', muscle: 'Glúteo Mayor y Cuádriceps', setsP1: 3, setsP2: 3, reps: '10–12 c/l', rirP1: 'RIR 2–3', rirP2: 'RIR 1–2', rest: 90, cue: 'Torso inclinado 15° adelante y zancada media-larga para cargar glúteo en estiramiento.' },
+          { id: 'jue-2', order: 2, name: 'Prensa de Piernas 45° (Pies Altos y Anchos)', muscle: 'Glúteo Mayor e Isquios', setsP1: 3, setsP2: 4, reps: '12–15 reps', rirP1: 'RIR 2–3', rirP2: 'RIR 1–2', rest: 75, cue: 'Bajar profundo sin despegar el sacro del respaldo y empujar desde talones.' },
+          { id: 'jue-3', order: 3, name: 'Hiperextensiones de Glúteo a 45°', muscle: 'Glúteo Mayor (Acortamiento)', setsP1: 3, setsP2: 4, reps: '12–15 reps', rirP1: 'RIR 2', rirP2: 'RIR 1', rest: 60, cue: 'Pies rotados 30° afuera, espalda alta redondeada y subir contrayendo solo glúteos.' },
+          { id: 'jue-4', order: 4, name: 'Curl Femoral Sentado o Tumbado', muscle: 'Isquiotibiales', setsP1: 3, setsP2: 3, reps: '12–15 reps', rirP1: 'RIR 2', rirP2: 'RIR 1', rest: 60, cue: 'Controlar la fase excéntrica en 3s sin levantar la cadera del banco.' },
+          { id: 'jue-5', order: 5, name: 'Rueda Abdominal (Ab Wheel) o Rollout Fitball', muscle: 'Recto Abdominal y Core', setsP1: 3, setsP2: 3, reps: '10–12 reps', rirP1: 'RIR 2', rirP2: 'RIR 2', rest: 60, cue: 'Mantener retroversión pélvica durante todo el recorrido evitando hiperextender lumbar.' }
+        ],
+        hiit: {
+          id: 'hiit-jueves',
+          title: 'Fartlek de Montaña Dinámico 6%–8%',
+          subtitleP1: '5 Ciclos Continuos · 35 min',
+          subtitleP2: '7 Ciclos Continuos · 45 min',
+          description: '5 min calentamiento + Ciclos continuos sin bajar de 6% (3 min ritmo tempo al 6% + 1 min ataque fuerte al 8% + 1.5 min trote recuperador al 6%) + 5 min calma.',
+          buildBlocks: (phase) => {
+            const cycles = phase === 'phase1' ? 5 : 7;
+            const blocks = [{ label: 'Calentamiento en Subida', duration: 300, incline: '4% → 6%', mode: 'recovery', note: 'Adaptación gradual a la pendiente' }];
+            for (let c = 1; c <= cycles; c++) {
+              blocks.push({ label: `Ciclo ${c}/${cycles} · Tempo Montaña`, duration: 180, incline: '6%', mode: 'sprint', note: 'Ritmo constante y fluido al 6%' });
+              blocks.push({ label: `Ciclo ${c}/${cycles} · Ataque Cima`, duration: 60, incline: '8%', mode: 'sprint', note: 'Cambio de ritmo agresivo al 8%' });
+              blocks.push({ label: `Ciclo ${c}/${cycles} · Trote Recuperador`, duration: 90, incline: '6%', mode: 'recovery', note: 'No bajes del 6% — recuperá aire trotando suave' });
+            }
+            blocks.push({ label: 'Vuelta a la Calma', duration: 300, incline: '2%', mode: 'recovery', note: 'Descenso gradual de frecuencia cardíaca' });
+            return blocks;
+          }
+        }
+      },
+      {
+        id: 'viernes',
+        name: 'Viernes',
+        type: 'training',
+        badge: 'Brazos Pump + Tabata 8%',
+        amTitle: 'Brazos Alto Volumen & Abdomen Dios Griego',
+        pmTitle: 'Tabata Mix + Cuestas Explosivas 6%–8%',
+        exercises: [
+          { id: 'vie-1', order: 1, name: 'Curl de Bíceps en Polea Baja con Barra Z', muscle: 'Bíceps (Tensión Continua)', setsP1: 3, setsP2: 4, reps: '10–12 reps', rirP1: 'RIR 2', rirP2: 'RIR 1', rest: 60, cue: 'Tensión constante abajo y arriba; excéntrica de 3s para congestión sarcoplásmica.' },
+          { id: 'vie-2', order: 2, name: 'Extensión de Tríceps sobre Cabeza en Polea', muscle: 'Tríceps (Cabeza Larga)', setsP1: 3, setsP2: 4, reps: '10–12 reps', rirP1: 'RIR 2', rirP2: 'RIR 1', rest: 60, cue: 'Máximo estiramiento detrás de la cabeza; clave para volumen rápido y grosor del brazo.' },
+          { id: 'vie-3', order: 3, name: 'Superserie: Curl Martillo + Vuelos Laterales', muscle: 'Braquial + Deltoides Lateral', setsP1: 3, setsP2: 4, reps: '12–15 reps', rirP1: 'RIR 1–2', rirP2: 'RIR 1–2', rest: 60, cue: 'Ejecutar curl martillo seguido sin descanso de vuelos laterales para efecto hombro 3D.' },
+          { id: 'vie-4', order: 4, name: 'Face Pull o Pájaros en Polea Alta', muscle: 'Deltoides Posterior', setsP1: 3, setsP2: 3, reps: '15–20 reps', rirP1: 'RIR 2', rirP2: 'RIR 1', rest: 45, cue: 'Tirar hacia la frente rotando externamente los hombros; redondea el perfil del hombro.' },
+          { id: 'vie-5', order: 5, name: 'Crunch Abdominal Arrodillado en Polea Alta', muscle: 'Recto Abdominal (Bloques)', setsP1: 3, setsP2: 4, reps: '12–15 reps', rirP1: 'RIR 1–2', rirP2: 'RIR 1–2', rest: 60, cue: 'Flexionar columna torácica llevando costillas hacia pelvis sin tirar con brazos.' },
+          { id: 'vie-6', order: 6, name: 'Superserie: Elevación Piernas + Abducción Banda', muscle: 'Abdomen Inferior + Glúteo', setsP1: 3, setsP2: 3, reps: '12–15 + 20', rirP1: 'RIR 1–2', rirP2: 'RIR 1–2', rest: 60, cue: 'Elevar pelvis al final de cada rep abdominal y cerrar con bombeo rápido de glúteo.' }
+        ],
+        hiit: {
+          id: 'hiit-viernes',
+          title: 'Tabata Mix + Cuestas Explosivas 6%–8%',
+          subtitleP1: '1 Ronda Tabata + Cuestas · 35 min',
+          subtitleP2: '2 Rondas Tabata + Cuestas · 45 min',
+          description: '5 min calentamiento + Bloque 1 de intervalos 45s fuerte / 30s suave al 6% + Bloque 2 de Tabata en cuesta al 8% (8x 20s explosivos / 10s descanso lateral) + 5 min calma.',
+          buildBlocks: (phase) => {
+            const tabataRounds = phase === 'phase1' ? 1 : 2;
+            const blocks = [{ label: 'Calentamiento Pre-Explosivo', duration: 300, incline: '3% → 5%', mode: 'recovery', note: 'Preparar tendón de Aquiles e isquios' }];
+            const b1Count = phase === 'phase1' ? 12 : 14;
+            for (let i = 1; i <= b1Count; i++) {
+              blocks.push({ label: `Cuestas 6% · Fuerte 45s (${i}/${b1Count})`, duration: 45, incline: '6%', mode: 'sprint', note: 'Cadencia rápida y tronco firme' });
+              blocks.push({ label: `Cuestas 6% · Suave 30s`, duration: 30, incline: '6%', mode: 'recovery', note: 'Trote suelto sin frenar' });
+            }
+            for (let t = 1; t <= tabataRounds; t++) {
+              blocks.push({ label: `Preparar Pendiente Tabata ${t}`, duration: 120, incline: '8%', mode: 'recovery', note: 'Subir inclinación al 8% y ajustar velocidad máxima segura' });
+              for (let r = 1; r <= 8; r++) {
+                blocks.push({ label: `Tabata ${t} · Sprint 8% (${r}/8)`, duration: 20, incline: '8%', mode: 'sprint', note: '¡Máxima potencia 20 segundos!' });
+                blocks.push({ label: `Tabata ${t} · Descanso 10s`, duration: 10, incline: '8%', mode: 'recovery', note: 'Salto seguro a bordes laterales de la cinta' });
+              }
+            }
+            blocks.push({ label: 'Vuelta a la Calma', duration: 300, incline: '2%', mode: 'recovery', note: 'Caminata lenta y estiramiento suave posterior' });
+            return blocks;
+          }
+        }
+      },
+      {
+        id: 'finde',
+        name: 'Sáb & Dom',
+        type: 'rest',
+        badge: 'Reposo Ninfa',
+        title: 'Reposo de Ninfa sobre Flor Nueva',
+        subtitle: '48 horas de descarga total · Restauración endocrina y muscular',
+        quote: 'Cuatro días de doble turno quirúrgico te ganaron el derecho absoluto a flotar el fin de semana entero sin culpa ni cronómetros.',
+        checklist: [
+          { id: 'rest-fd-1', title: 'Cero pesas y cero sprints en cinta', desc: 'Dejá que microdesgarros en glúteos, bíceps, tríceps y deltoides completen su remodelación.' },
+          { id: 'rest-fd-2', title: 'Nutrición de recomposición sostenida', desc: 'Mantené tu cuota proteica diaria y no recortes calorías de golpe para no frenar el volumen.' },
+          { id: 'rest-fd-3', title: 'Caminata recreativa al aire libre (opcional)', desc: 'Movimiento ligero sin estrés metabólico si te dan ganas de tomar sol.' },
+          { id: 'rest-fd-4', title: 'Revisar curvas de progreso en Historial', desc: 'Chequeá tus marcas guardadas para planificar la sobrecarga progresiva del lunes.' }
+        ]
+      }
+    ];
+
+    // Lista plana de todos los ejercicios de fuerza para selectores
+    const ALL_EXERCISES = ROUTINE_DATA.filter(d => d.type === 'training').flatMap(d =>
+      d.exercises.map(ex => ({ ...ex, dayName: d.name }))
+    );
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL Y PERSISTENCIA OFFLINE (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'elite_sculpt_hiit_offline_v2';
+
+    let appState = {
+      activeView: 'workout',      // 'workout' | 'progress' | 'install'
+      phase: 'phase1',            // 'phase1' | 'phase2'
+      activeDay: 'lunes',
+      soundEnabled: true,
+      completed: {},              // { [id]: boolean }
+      logs: {},                   // { [exId]: { weight: string, reps: string } }
+      openCues: {},               // { [exId]: boolean }
+      chartMetric: 'weight',      // 'weight' | 'tonnage'
+      selectedChartEx: 'lun-1',
+      history: []                 // Array cronológico de registros guardados
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Error leyendo localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Error guardando localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // 4. MOTOR DE SONIDO 100% OFFLINE (WEB AUDIO API NATIVA)
+    // =========================================================================
+    let audioCtx = null;
+
+    function playBeep(mode = 'beep') {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const scheduleNote = (freq, startOffset, duration, type = 'sine') => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + startOffset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        if (mode === 'sprint') {
+          scheduleNote(880, 0, 0.14, 'triangle');
+          scheduleNote(1318.5, 0.15, 0.22, 'triangle');
+        } else if (mode === 'recovery') {
+          scheduleNote(659.25, 0, 0.14, 'sine');
+          scheduleNote(523.25, 0.15, 0.22, 'sine');
+        } else if (mode === 'finish') {
+          scheduleNote(523.25, 0, 0.12, 'triangle');
+          scheduleNote(659.25, 0.13, 0.12, 'triangle');
+          scheduleNote(783.99, 0.26, 0.12, 'triangle');
+          scheduleNote(1046.5, 0.39, 0.35, 'triangle');
+        } else {
+          scheduleNote(783.99, 0, 0.13, 'sine');
+          scheduleNote(987.77, 0.14, 0.2, 'sine');
+        }
+      } catch (e) {}
+    }
+
+    function toggleAudio() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      updateSoundUI();
+      if (appState.soundEnabled) {
+        playBeep('beep');
+        showToast('🔔 Sonido activado');
+      } else {
+        showToast('🔕 Sonido silenciado');
+      }
+    }
+
+    function updateSoundUI() {
+      document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔔' : '🔕';
+      document.getElementById('soundLabel').textContent = appState.soundEnabled ? 'Sonido ON' : 'Sonido OFF';
+    }
+
+    // =========================================================================
+    // 5. NAVEGACIÓN ENTRE LAS 3 VISTAS PRINCIPALES
+    // =========================================================================
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      saveState();
+
+      ['workout', 'progress', 'install'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        document.getElementById(`nav-${v}`).classList.toggle('active', v === viewName);
+      });
+
+      if (viewName === 'progress') {
+        populateExerciseSelectors();
+        renderProgressView();
+      }
+    }
+
+    // =========================================================================
+    // 6. TEMPORIZADOR DE DESCANSO ENTRE SERIES (AM)
+    // =========================================================================
+    let restInterval = null;
+    let restSeconds = 0;
+
+    function startRestTimer(sec, name) {
+      clearInterval(restInterval);
+      restSeconds = sec;
+      const dock = document.getElementById('restTimerDock');
+      document.getElementById('restTimerLabel').textContent = `Descanso · ${name.slice(0, 20)}${name.length > 20 ? '…' : ''}`;
+      updateRestDisplay();
+      dock.classList.add('visible');
+
+      restInterval = setInterval(() => {
+        restSeconds--;
+        if (restSeconds <= 0) {
+          clearInterval(restInterval);
+          restSeconds = 0;
+          updateRestDisplay();
+          playBeep('beep');
+          showToast('⏱ ¡Descanso terminado! Siguiente serie.');
+          setTimeout(stopRestTimer, 2200);
+        } else {
+          updateRestDisplay();
+        }
+      }, 1000);
+    }
+
+    function addRestSeconds(extra) {
+      restSeconds += extra;
+      updateRestDisplay();
+    }
+
+    function stopRestTimer() {
+      clearInterval(restInterval);
+      document.getElementById('restTimerDock').classList.remove('visible');
+    }
+
+    function updateRestDisplay() {
+      const m = Math.floor(restSeconds / 60);
+      const s = restSeconds % 60;
+      document.getElementById('restTimerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 7. CONSOLA INTERACTIVA DE CARDIO HIIT (PM 6%–8%)
+    // =========================================================================
+    let hiitState = {
+      key: null,
+      blocks: [],
+      idx: 0,
+      secsLeft: 0,
+      running: false,
+      timerId: null
+    };
+
+    function initHiit(dayObj) {
+      if (!dayObj || !dayObj.hiit) return;
+      const newKey = `${dayObj.id}_${appState.phase}`;
+      if (hiitState.key !== newKey) {
+        pauseHiit();
+        hiitState.key = newKey;
+        hiitState.blocks = dayObj.hiit.buildBlocks(appState.phase);
+        hiitState.idx = 0;
+        hiitState.secsLeft = hiitState.blocks[0].duration;
+        hiitState.running = false;
+      }
+    }
+
+    function toggleHiit() {
+      if (hiitState.running) pauseHiit();
+      else startHiit();
+      renderHiitConsole();
+    }
+
+    function startHiit() {
+      if (hiitState.running) return;
+      hiitState.running = true;
+      const cur = hiitState.blocks[hiitState.idx];
+      if (cur) playBeep(cur.mode === 'sprint' ? 'sprint' : 'recovery');
+
+      hiitState.timerId = setInterval(() => {
+        hiitState.secsLeft--;
+        if (hiitState.secsLeft <= 0) {
+          nextHiitBlock(true);
+        } else {
+          if (hiitState.secsLeft <= 3) playBeep('beep');
+          renderHiitConsole();
+        }
+      }, 1000);
+    }
+
+    function pauseHiit() {
+      hiitState.running = false;
+      clearInterval(hiitState.timerId);
+    }
+
+    function nextHiitBlock(auto = false) {
+      if (hiitState.idx < hiitState.blocks.length - 1) {
+        hiitState.idx++;
+        const nxt = hiitState.blocks[hiitState.idx];
+        hiitState.secsLeft = nxt.duration;
+        playBeep(nxt.mode === 'sprint' ? 'sprint' : 'recovery');
+        renderHiitConsole();
+      } else {
+        pauseHiit();
+        hiitState.secsLeft = 0;
+        playBeep('finish');
+        const dayObj = ROUTINE_DATA.find(d => d.id === appState.activeDay);
+        if (dayObj && dayObj.hiit) {
+          appState.completed[dayObj.hiit.id] = true;
+          saveState();
+          updateProgressBar();
+        }
+        showToast('🔥 ¡Sesión HIIT al 6%–8% completada!');
+        renderDayContent();
+      }
+    }
+
+    function resetHiit() {
+      pauseHiit();
+      hiitState.idx = 0;
+      if (hiitState.blocks.length > 0) {
+        hiitState.secsLeft = hiitState.blocks[0].duration;
+      }
+      renderHiitConsole();
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 8. RENDERIZADO DE VISTA 1: ENTRENAMIENTO HOY
+    // =========================================================================
+    function setPhase(phaseKey) {
+      appState.phase = phaseKey;
+      saveState();
+      updatePhaseUI();
+      renderDayContent();
+      showToast(phaseKey === 'phase1' ? 'Fase: Semanas 1–2 (Readaptación)' : 'Fase: Semana 3+ (Hipertrofia Full)');
+    }
+
+    function updatePhaseUI() {
+      const b1 = document.getElementById('phaseBtn1');
+      const b2 = document.getElementById('phaseBtn2');
+      b1.className = `phase-btn ${appState.phase === 'phase1' ? 'active-p1' : ''}`;
+      b2.className = `phase-btn ${appState.phase === 'phase2' ? 'active-p2' : ''}`;
+    }
+
+    function selectDay(dayId) {
+      if (appState.activeDay !== dayId) pauseHiit();
+      appState.activeDay = dayId;
+      saveState();
+      renderDayTabs();
+      renderDayContent();
+    }
+
+    function toggleCheck(id) {
+      appState.completed[id] = !appState.completed[id];
+      saveState();
+      updateProgressBar();
+      renderDayTabs();
+      const card = document.getElementById(`card-${id}`);
+      if (card) card.classList.toggle('card-completed', !!appState.completed[id]);
+    }
+
+    function updateLogInput(exId, field, val) {
+      if (!appState.logs[exId]) appState.logs[exId] = { weight: '', reps: '' };
+      appState.logs[exId][field] = val;
+      saveState();
+    }
+
+    function toggleCue(exId) {
+      appState.openCues[exId] = !appState.openCues[exId];
+      saveState();
+      const el = document.getElementById(`cue-${exId}`);
+      if (el) el.classList.toggle('open', !!appState.openCues[exId]);
+    }
+
+    function getLastSavedPR(exId) {
+      const entries = appState.history.filter(h => h.type === 'strength' && h.exerciseId === exId && h.weight > 0);
+      if (entries.length === 0) return null;
+      const maxW = Math.max(...entries.map(e => e.weight));
+      const latest = entries[entries.length - 1];
+      return { maxW, lastW: latest.weight, lastReps: latest.reps };
+    }
+
+    function updateProgressBar() {
+      let total = 0;
+      let done = 0;
+      ROUTINE_DATA.forEach(d => {
+        if (d.type === 'training') {
+          d.exercises.forEach(ex => {
+            total++;
+            if (appState.completed[ex.id]) done++;
+          });
+          if (d.hiit) {
+            total++;
+            if (appState.completed[d.hiit.id]) done++;
+          }
+        }
+      });
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressStats').textContent = `${done} de ${total} bloques`;
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('dayTabs');
+      container.innerHTML = ROUTINE_DATA.map(d => {
+        const active = d.id === appState.activeDay;
+        let done = false;
+        if (d.type === 'training') {
+          done = d.exercises.every(e => appState.completed[e.id]) && (!d.hiit || appState.completed[d.hiit.id]);
+        } else {
+          done = d.checklist.every(c => appState.completed[c.id]);
+        }
+        return `
+          <button class="day-tab ${active ? 'active' : ''}" onclick="selectDay('${d.id}')">
+            <div class="day-tab-title">
+              <span>${d.name}</span>
+              ${done ? '<span style="color:#34D399;">✓</span>' : (d.type === 'rest' ? '<span style="color:#FBBF24;">✦</span>' : '')}
+            </div>
+            <span class="day-tab-sub">${d.badge}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderDayContent() {
+      const day = ROUTINE_DATA.find(d => d.id === appState.activeDay);
+      const container = document.getElementById('dayContent');
+      if (!day) return;
+
+      // Días de descanso
+      if (day.type === 'rest') {
+        container.innerHTML = `
+          <section class="card card-gold" style="padding: 20px;">
+            <div class="offline-pill" style="background: var(--gold-soft); border-color: var(--gold-border); color: #FCD34D;">
+              <span>✨ Recuperación Estratégica</span>
+            </div>
+            <h2 class="section-title" style="font-size: 22px; margin-bottom: 4px;">${day.title}</h2>
+            <p style="font-size: 13px; color: #34D399; font-weight: 600; margin-bottom: 14px;">${day.subtitle}</p>
+            <blockquote style="padding: 12px 14px; border-left: 3px solid var(--gold); background: rgba(0,0,0,0.35); border-radius: 10px; font-size: 13px; color: #E5E7EB; font-style: italic; margin-bottom: 16px;">
+              “${day.quote}”
+            </blockquote>
+            <div class="ex-list">
+              ${day.checklist.map(item => {
+                const checked = !!appState.completed[item.id];
+                return `
+                  <label id="card-${item.id}" class="card ${checked ? 'card-completed' : ''}" style="padding: 14px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                    <input type="checkbox" class="check-box" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')" />
+                    <div>
+                      <div style="font-size: 14px; font-weight: 700; color: #FFF;">${item.title}</div>
+                      <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">${item.desc}</div>
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      // Días de entrenamiento
+      initHiit(day);
+      const hiitDone = !!appState.completed[day.hiit.id];
+      const hiitSub = appState.phase === 'phase1' ? day.hiit.subtitleP1 : day.hiit.subtitleP2;
+
+      container.innerHTML = `
+        <!-- BLOQUE AM -->
+        <section>
+          <div class="section-head">
+            <div>
+              <div class="section-kicker" style="color: #34D399;">☀️ BLOQUE AM · FUERZA &amp; HIPERTROFIA</div>
+              <h2 class="section-title">${day.amTitle}</h2>
+            </div>
+            <span class="badge-mono badge-neutral">${day.exercises.length} ejercicios</span>
+          </div>
+
+          <div class="ex-list">
+            ${day.exercises.map(ex => {
+              const sets = appState.phase === 'phase1' ? ex.setsP1 : ex.setsP2;
+              const rir = appState.phase === 'phase1' ? ex.rirP1 : ex.rirP2;
+              const checked = !!appState.completed[ex.id];
+              const cueOpen = !!appState.openCues[ex.id];
+              const log = appState.logs[ex.id] || { weight: '', reps: '' };
+              const prInfo = getLastSavedPR(ex.id);
+
+              return `
+                <article id="card-${ex.id}" class="card ex-card ${checked ? 'card-completed' : ''}">
+                  <div class="ex-top">
+                    <div class="ex-title-group">
+                      <span class="ex-num">0${ex.order}</span>
+                      <div>
+                        <h3 class="ex-name">${ex.name}</h3>
+                        <div class="ex-muscle">${ex.muscle}</div>
+                        ${prInfo ? `<span class="ex-last-pr">🏆 PR: ${prInfo.maxW} kg · Última: ${prInfo.lastW} kg (${prInfo.lastReps} reps)</span>` : ''}
+                      </div>
+                    </div>
+                    <input type="checkbox" class="check-box" aria-label="Completar ${ex.name}" ${checked ? 'checked' : ''} onchange="toggleCheck('${ex.id}')" />
+                  </div>
+
+                  <div class="ex-pills">
+                    <span class="badge-mono badge-emerald">${sets} series</span>
+                    <span class="badge-mono badge-neutral">${ex.reps}</span>
+                    <span class="badge-mono badge-gold">${rir}</span>
+                    <button class="rest-trigger" onclick="startRestTimer(${ex.rest}, '${ex.name.replace(/'/g, "\\'")}')">⏱ ${ex.rest}s</button>
+                  </div>
+
+                  <div class="ex-inputs">
+                    <div>
+                      <label class="input-label">Peso (kg)</label>
+                      <input type="number" step="0.5" inputmode="decimal" placeholder="${prInfo ? prInfo.lastW : 'Ej. 40'}" value="${log.weight}" oninput="updateLogInput('${ex.id}', 'weight', this.value)" class="input-field" />
+                    </div>
+                    <div>
+                      <label class="input-label">Reps (ej. 12)</label>
+                      <input type="text" placeholder="${prInfo ? prInfo.lastReps : 'Ej. 12'}" value="${log.reps}" oninput="updateLogInput('${ex.id}', 'reps', this.value)" class="input-field" />
+                    </div>
+                    <button class="cue-toggle" onclick="toggleCue('${ex.id}')">
+                      <span>Técnica Clave</span>
+                      <span>${cueOpen ? '▴' : '▾'}</span>
+                    </button>
+                  </div>
+
+                  <div id="cue-${ex.id}" class="cue-body ${cueOpen ? 'open' : ''}">
+                    <strong>Biomecánica:</strong> ${ex.cue}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- BLOQUE PM: HIIT -->
+        <section class="card hiit-card ${hiitDone ? 'card-completed' : ''}" id="card-${day.hiit.id}">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker" style="color: #FBBF24;">🌙 BLOQUE PM (6–8H POST-FUERZA) · CINTA 6%–8%</div>
+              <h2 class="section-title">${day.hiit.title}</h2>
+            </div>
+            <span class="badge-mono badge-gold">${hiitSub}</span>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+            <p style="font-size: 13px; color: var(--text-secondary);">${day.hiit.description}</p>
+            <input type="checkbox" class="check-box" aria-label="Completar HIIT" ${hiitDone ? 'checked' : ''} onchange="toggleCheck('${day.hiit.id}')" />
+          </div>
+
+          <div id="hiitConsole" class="hiit-console"></div>
+        </section>
+
+        <!-- BANNER GUARDAR EN HISTORIAL -->
+        <section class="card card-gold save-session-banner">
+          <div>
+            <div style="font-size: 13px; font-weight: 800; color: #FBBF24;">💾 Registrar Entrenamiento de ${day.name}</div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+              Guarda en tu historial cronológico los ejercicios marcados o con peso cargado y calcula el tonelaje automáticamente.
+            </div>
+          </div>
+          <button class="btn btn-gold" style="padding: 12px 18px; font-size: 13px; flex-shrink: 0;" onclick="saveDayToHistory('${day.id}')">
+            💾 Guardar Sesión en Historial
+          </button>
+        </section>
+      `;
+
+      renderHiitConsole();
+    }
+
+    function renderHiitConsole() {
+      const box = document.getElementById('hiitConsole');
+      if (!box || hiitState.blocks.length === 0) return;
+
+      const cur = hiitState.blocks[hiitState.idx];
+      const nxt = hiitState.blocks[hiitState.idx + 1] || null;
+      const isSprint = cur.mode === 'sprint';
+
+      box.innerHTML = `
+        <div class="hiit-top-bar">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            ${isSprint ? '<span class="status-pill-sprint">🔥 SPRINT / ATAQUE</span>' : '<span class="status-pill-rec">🌿 RECUPERACIÓN</span>'}
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">Bloque ${hiitState.idx + 1}/${hiitState.blocks.length}</span>
+          </div>
+          <div class="incline-box">INCLINACIÓN: ${cur.incline}</div>
+        </div>
+
+        <div class="hiit-clock-box">
+          <div style="font-size: 14px; font-weight: 800; color: #FFF;">${cur.label}</div>
+          <div class="hiit-digits" style="color: ${isSprint ? '#FBBF24' : '#34D399'};">${fmtTime(hiitState.secsLeft)}</div>
+          <div style="font-size: 12px; color: var(--text-secondary);">${cur.note}</div>
+        </div>
+
+        <div class="hiit-next">
+          <span style="color: var(--text-secondary);">Siguiente:</span>
+          ${nxt
+            ? `<span style="color: #FFF; font-weight: 700;">${nxt.label} <span style="font-family: var(--font-mono); color: #FBBF24;">(${nxt.incline} · ${fmtTime(nxt.duration)})</span></span>`
+            : `<span style="color: #34D399; font-weight: 700;">🏁 Fin de la sesión HIIT</span>`
+          }
+        </div>
+
+        <div class="hiit-controls">
+          <button class="btn btn-main ${hiitState.running ? 'btn-gold' : 'btn-emerald'}" onclick="toggleHiit()">
+            ${hiitState.running ? '⏸ Pausar Cronómetro' : '▶ Iniciar Intervalo'}
+          </button>
+          <button class="btn" onclick="nextHiitBlock(false)">⏭ Siguiente</button>
+          <button class="btn btn-danger" onclick="resetHiit()">↺ Reiniciar</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. GUARDADO EN HISTORIAL CRONOLÓGICO Y CÁLCULO DE TONELAJE
+    // =========================================================================
+    function parseRepsNumber(repsStr) {
+      if (!repsStr) return 10;
+      const nums = String(repsStr).match(/\d+(\.\d+)?/g);
+      if (!nums || nums.length === 0) return 10;
+      const sum = nums.reduce((acc, n) => acc + parseFloat(n), 0);
+      return Math.round((sum / nums.length) * 10) / 10;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function saveDayToHistory(dayId) {
+      const day = ROUTINE_DATA.find(d => d.id === dayId);
+      if (!day || day.type !== 'training') return;
+
+      const today = getTodayISO();
+      const timestamp = Date.now();
+      const phaseLabel = appState.phase === 'phase1' ? 'Semanas 1–2' : 'Semana 3+';
+      let savedCount = 0;
+
+      day.exercises.forEach(ex => {
+        const log = appState.logs[ex.id] || { weight: '', reps: '' };
+        const weightNum = parseFloat(log.weight) || 0;
+        const isChecked = !!appState.completed[ex.id];
+
+        if (isChecked || weightNum > 0) {
+          const sets = appState.phase === 'phase1' ? ex.setsP1 : ex.setsP2;
+          const repsNum = parseRepsNumber(log.reps);
+          const tonnage = Math.round(sets * weightNum * repsNum);
+
+          appState.history.push({
+            id: `hist-${timestamp}-${ex.id}`,
+            date: today,
+            timestamp,
+            dayName: day.name,
+            phase: phaseLabel,
+            type: 'strength',
+            exerciseId: ex.id,
+            exerciseName: ex.name,
+            sets,
+            weight: weightNum,
+            reps: log.reps || String(repsNum),
+            repsAvg: repsNum,
+            tonnage
+          });
+          savedCount++;
+        }
+      });
+
+      // Guardar HIIT si está marcado
+      if (day.hiit && appState.completed[day.hiit.id]) {
+        const mins = appState.phase === 'phase1' ? 35 : 45;
+        appState.history.push({
+          id: `hist-${timestamp}-${day.hiit.id}`,
+          date: today,
+          timestamp,
+          dayName: day.name,
+          phase: phaseLabel,
+          type: 'hiit',
+          exerciseId: day.hiit.id,
+          exerciseName: `${day.hiit.title} (${mins} min · 6%–8%)`,
+          sets: 1,
+          weight: 0,
+          reps: `${mins} min`,
+          repsAvg: mins,
+          tonnage: 0
+        });
+        savedCount++;
+      }
+
+      if (savedCount === 0) {
+        showToast('⚠️ Marcá al menos un ejercicio o cargá un peso antes de guardar.');
+        return;
+      }
+
+      // Limpiamos los checkboxes del día guardado para la próxima semana, conservando los últimos pesos
+      day.exercises.forEach(ex => { delete appState.completed[ex.id]; });
+      if (day.hiit) delete appState.completed[day.hiit.id];
+
+      saveState();
+      updateProgressBar();
+      renderDayTabs();
+      renderDayContent();
+      playBeep('finish');
+      showToast(`✅ ¡${savedCount} registros guardados en tu Historial!`);
+    }
+
+    // =========================================================================
+    // 10. VISTA 2: GRÁFICO SVG NATIVO, KPIs Y BITÁCORA CRONOLÓGICA
+    // =========================================================================
+    function populateExerciseSelectors() {
+      const chartSel = document.getElementById('chartExerciseSelect');
+      const manualSel = document.getElementById('manualExercise');
+      const optionsHTML = ALL_EXERCISES.map(ex =>
+        `<option value="${ex.id}">${ex.dayName} · ${ex.name}</option>`
+      ).join('');
+
+      if (chartSel) {
+        chartSel.innerHTML = optionsHTML;
+        chartSel.value = appState.selectedChartEx || 'lun-1';
+      }
+      if (manualSel) {
+        manualSel.innerHTML = optionsHTML;
+      }
+    }
+
+    function setChartMetric(metric) {
+      appState.chartMetric = metric;
+      saveState();
+      document.getElementById('metricWeightBtn').classList.toggle('active', metric === 'weight');
+      document.getElementById('metricTonnageBtn').classList.toggle('active', metric === 'tonnage');
+      renderProgressView();
+    }
+
+    function renderProgressView() {
+      const sel = document.getElementById('chartExerciseSelect');
+      if (sel && sel.value) {
+        appState.selectedChartEx = sel.value;
+        saveState();
+      }
+
+      // 1. Calcular KPIs globales
+      const uniqueDates = [...new Set(appState.history.map(h => h.date))].sort();
+      const totalTonnage = appState.history.reduce((acc, h) => acc + (h.tonnage || 0), 0);
+
+      const exHistory = appState.history
+        .filter(h => h.type === 'strength' && h.exerciseId === appState.selectedChartEx)
+        .sort((a, b) => a.date.localeCompare(b.date) || a.timestamp - b.timestamp);
+
+      const prWeight = exHistory.length > 0 ? Math.max(...exHistory.map(e => e.weight)) : 0;
+      const exObj = ALL_EXERCISES.find(e => e.id === appState.selectedChartEx);
+
+      document.getElementById('kpiSessions').textContent = uniqueDates.length;
+      document.getElementById('kpiTonnage').textContent = totalTonnage >= 1000
+        ? `${(totalTonnage / 1000).toFixed(1)} t`
+        : `${totalTonnage} kg`;
+      document.getElementById('kpiPR').textContent = prWeight > 0 ? `${prWeight} kg` : '—';
+      document.getElementById('kpiPRSub').textContent = exObj ? exObj.name.slice(0, 22) : 'Sin marcas aún';
+      document.getElementById('kpiStreak').textContent = `${uniqueDates.length} ${uniqueDates.length === 1 ? 'sesión' : 'sesiones'}`;
+
+      // 2. Renderizar Gráfico SVG Nativo
+      renderSVGChart(exHistory);
+
+      // 3. Renderizar Bitácora Cronológica
+      renderHistoryList();
+    }
+
+    function renderSVGChart(records) {
+      const container = document.getElementById('svgChartContainer');
+      const tooltip = document.getElementById('chartTooltip');
+
+      if (!records || records.length === 0) {
+        container.innerHTML = `
+          <div style="padding: 36px 16px; text-align: center; color: var(--text-secondary); font-size: 13px;">
+            Todavía no hay registros guardados para este ejercicio.<br/>
+            <span style="color: #FBBF24;">Cargá peso en la pestaña Entrenamiento y tocá “Guardar Sesión en Historial”.</span>
+          </div>
+        `;
+        tooltip.innerHTML = '<span>Esperando tu primera marca registrada para trazar la curva de progreso.</span>';
+        return;
+      }
+
+      const isWeight = appState.chartMetric === 'weight';
+      const values = records.map(r => isWeight ? r.weight : r.tonnage);
+      const minVal = Math.min(...values);
+      const maxVal = Math.max(...values);
+      const padVal = maxVal === minVal ? (maxVal * 0.2 || 10) : (maxVal - minVal) * 0.2;
+      const yMin = Math.max(0, minVal - padVal);
+      const yMax = maxVal + padVal;
+
+      const W = 640;
+      const H = 220;
+      const padL = 48;
+      const padR = 24;
+      const padT = 22;
+      const padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const points = records.map((rec, i) => {
+        const val = isWeight ? rec.weight : rec.tonnage;
+        const x = records.length === 1
+          ? padL + plotW / 2
+          : padL + (i / (records.length - 1)) * plotW;
+        const ratio = (val - yMin) / (yMax - yMin || 1);
+        const y = padT + plotH - ratio * plotH;
+        return { x, y, val, rec, idx: i };
+      });
+
+      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = points.length > 1
+        ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${padT + plotH} L ${points[0].x.toFixed(1)} ${padT + plotH} Z`
+        : '';
+
+      // Líneas guía horizontales
+      const gridLines = [0, 0.5, 1].map(t => {
+        const gy = padT + plotH - t * plotH;
+        const gVal = Math.round(yMin + t * (yMax - yMin));
+        return `
+          <line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="4 4" />
+          <text x="${padL - 8}" y="${gy + 4}" text-anchor="end" fill="#6B7280" font-size="11" font-family="monospace">${gVal}</text>
+        `;
+      }).join('');
+
+      const circles = points.map(p => `
+        <g style="cursor: pointer;" onclick="inspectChartPoint(${p.idx})">
+          <circle cx="${p.x}" cy="${p.y}" r="14" fill="transparent" />
+          <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#0B0D12" stroke="#F59E0B" stroke-width="3" />
+          <text x="${p.x}" y="${H - 10}" text-anchor="middle" fill="#9CA3AF" font-size="10" font-family="monospace">${p.rec.date.slice(5)}</text>
+        </g>
+      `).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width: 100%; height: auto; display: block;">
+          <defs>
+            <linearGradient id="goldAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#10B981" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          ${areaPath ? `<path d="${areaPath}" fill="url(#goldAreaGrad)" />` : ''}
+          ${points.length > 1 ? `<path d="${linePath}" fill="none" stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          ${circles}
+        </svg>
+      `;
+
+      window._currentChartRecords = records;
+      inspectChartPoint(records.length - 1);
+    }
+
+    function inspectChartPoint(index) {
+      const records = window._currentChartRecords || [];
+      const rec = records[index];
+      if (!rec) return;
+      const first = records[0];
+      const diffWeight = (rec.weight - first.weight).toFixed(1);
+      const diffSign = diffWeight > 0 ? `+${diffWeight}` : diffWeight;
+
+      document.getElementById('chartTooltip').innerHTML = `
+        <span>📅 <strong>${rec.date}</strong> · ${rec.sets} series × <strong>${rec.weight} kg</strong> × ${rec.reps} reps</span>
+        <span style="font-family: monospace; color: #34D399;">Tonelaje: ${rec.tonnage} kg (${diffSign} kg vs inicio)</span>
+      `;
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('historyLogList');
+      if (appState.history.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="padding: 24px; text-align: center; color: var(--text-secondary); font-size: 13px;">
+            Tu bitácora está vacía. Completá una sesión y guardala para empezar a construir tu historial.
+          </div>
+        `;
+        return;
+      }
+
+      // Agrupar por fecha descendente
+      const sorted = [...appState.history].sort((a, b) => b.date.localeCompare(a.date) || b.timestamp - a.timestamp);
+      const groups = {};
+      sorted.forEach(item => {
+        if (!groups[item.date]) groups[item.date] = [];
+        groups[item.date].push(item);
+      });
+
+      container.innerHTML = Object.keys(groups).map(date => {
+        const items = groups[date];
+        const dayTonnage = items.reduce((sum, it) => sum + (it.tonnage || 0), 0);
+        return `
+          <article class="card log-group">
+            <div class="log-group-head">
+              <div>
+                <span style="font-family: var(--font-mono); font-weight: 800; color: #FFF; font-size: 14px;">📅 ${date}</span>
+                <span class="badge-mono badge-neutral" style="margin-left: 6px;">${items[0].dayName}</span>
+              </div>
+              <span class="badge-mono badge-emerald">Volumen: ${dayTonnage} kg</span>
+            </div>
+            <div>
+              ${items.map(it => `
+                <div class="log-item">
+                  <div>
+                    <div style="font-weight: 700; color: #F3F4F6;">${it.exerciseName}</div>
+                    <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">
+                      ${it.type === 'strength'
+                        ? `${it.sets} series · ${it.weight} kg · ${it.reps} reps (Tonelaje: ${it.tonnage} kg)`
+                        : `Cardio HIIT Inclinación 6%–8% · ${it.reps}`
+                      }
+                    </div>
+                  </div>
+                  <button class="btn btn-danger" style="padding: 5px 9px; font-size: 11px;" onclick="deleteHistoryItem('${it.id}')" title="Eliminar registro">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function deleteHistoryItem(id) {
+      appState.history = appState.history.filter(h => h.id !== id);
+      saveState();
+      renderProgressView();
+      showToast('Registro eliminado del historial');
+    }
+
+    // =========================================================================
+    // 11. REGISTRO MANUAL, RESPALDOS JSON/CSV Y DESCARGA DE APP OFFLINE
+    // =========================================================================
+    function openManualLogModal() {
+      populateExerciseSelectors();
+      document.getElementById('manualDate').value = getTodayISO();
+      document.getElementById('manualLogModal').classList.add('open');
+    }
+
+    function saveManualLog() {
+      const date = document.getElementById('manualDate').value || getTodayISO();
+      const exId = document.getElementById('manualExercise').value;
+      const sets = parseInt(document.getElementById('manualSets').value, 10) || 3;
+      const weight = parseFloat(document.getElementById('manualWeight').value) || 0;
+      const reps = parseInt(document.getElementById('manualReps').value, 10) || 10;
+
+      if (weight <= 0) {
+        showToast('⚠️ Ingresá un peso mayor a 0 kg');
+        return;
+      }
+
+      const exObj = ALL_EXERCISES.find(e => e.id === exId);
+      const tonnage = Math.round(sets * weight * reps);
+
+      appState.history.push({
+        id: `hist-${Date.now()}-${exId}`,
+        date,
+        timestamp: new Date(date + 'T12:00:00').getTime(),
+        dayName: exObj ? exObj.dayName : 'Manual',
+        phase: appState.phase === 'phase1' ? 'Semanas 1–2' : 'Semana 3+',
+        type: 'strength',
+        exerciseId: exId,
+        exerciseName: exObj ? exObj.name : exId,
+        sets,
+        weight,
+        reps: String(reps),
+        repsAvg: reps,
+        tonnage
+      });
+
+      appState.selectedChartEx = exId;
+      saveState();
+      closeModal('manualLogModal');
+      renderProgressView();
+      showToast('✅ Marca histórica agregada');
+    }
+
+    function openBackupModal() {
+      document.getElementById('backupModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function exportHistoryCSV() {
+      if (appState.history.length === 0) {
+        showToast('⚠️ Aún no hay registros en el historial para exportar');
+        return;
+      }
+      const headers = ['Fecha', 'Dia', 'Fase', 'Tipo', 'Ejercicio', 'Series', 'Peso_kg', 'Reps', 'Tonelaje_kg'];
+      const rows = appState.history.map(h => [
+        h.date,
+        h.dayName,
+        h.phase,
+        h.type,
+        `"${h.exerciseName.replace(/"/g, '""')}"`,
+        h.sets,
+        h.weight,
+        `"${h.reps}"`,
+        h.tonnage
+      ].join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      triggerDownload(csvContent, `historial_elite_sculpt_${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('📊 CSV exportado');
+    }
+
+    function exportFullJSON() {
+      const jsonStr = JSON.stringify(appState, null, 2);
+      triggerDownload(jsonStr, `respaldo_elite_sculpt_${getTodayISO()}.json`, 'application/json');
+      showToast('💾 Respaldo JSON descargado');
+    }
+
+    function importFullJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === 'object') {
+            appState = { ...appState, ...imported };
+            saveState();
+            closeModal('backupModal');
+            updatePhaseUI();
+            updateSoundUI();
+            updateProgressBar();
+            renderDayTabs();
+            renderDayContent();
+            if (appState.activeView === 'progress') renderProgressView();
+            showToast('✅ Respaldo restaurado correctamente');
+          }
+        } catch (err) {
+          showToast('❌ Archivo JSON inválido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadSelfHTML() {
+      const fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      triggerDownload(fullHTML, 'elite_sculpt_hiit.html', 'text/html;charset=utf-8;');
+      showToast('📲 Archivo de la App descargado');
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    // 12. TOAST & ARRANQUE INICIAL
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updatePhaseUI();
+      updateSoundUI();
+      updateProgressBar();
+      renderDayTabs();
+      renderDayContent();
+      switchView(appState.activeView || 'workout');
+    });
+  </script>
+</body>
+</html>
